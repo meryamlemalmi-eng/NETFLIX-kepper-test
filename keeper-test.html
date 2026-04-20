@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Le Keeper Test — Netflix</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080810;
+    --surface: #10101e;
+    --surface2: #16162a;
+    --border: #1e1e35;
+    --border2: #2a2a45;
+    --muted: #444460;
+    --text: #c8c8e8;
+    --text-dim: #666680;
+    --purple: #7F77DD;
+    --purple-dark: #26215C;
+    --purple-mid: #534AB7;
+    --teal: #5DCAA5;
+    --teal-dark: #04342C;
+    --teal-mid: #0F6E56;
+    --coral: #F0997B;
+    --coral-dark: #4A1B0C;
+    --red: #E50914;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.94); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .container { width: 100%; max-width: 720px; }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp .6s ease both;
+  }
+  .netflix-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 400;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: var(--purple);
+  }
+  .header p {
+    font-size: 15px;
+    color: var(--text-dim);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── THE BIG QUESTION ── */
+  .big-question {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 36px;
+    animation: fadeUp .6s .1s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .big-question::before {
+    content: '"';
+    font-family: 'DM Serif Display', serif;
+    font-size: 180px;
+    color: var(--purple-dark);
+    position: absolute;
+    top: -30px;
+    left: 16px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .big-question p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text);
+    position: relative;
+    z-index: 1;
+  }
+  .big-question strong { color: #fff; font-weight: 500; }
+  .big-question .author {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── INSTRUCTION ── */
+  .instruction {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+    animation: fadeUp .6s .15s ease both;
+  }
+  .instruction span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--purple);
+    vertical-align: middle;
+    margin: 0 8px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
+
+  /* ── TEAM GRID ── */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  @media(max-width:560px){
+    .team-grid { grid-template-columns: repeat(2,1fr); }
+  }
+
+  .player {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 12px 14px;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s, background .15s;
+    text-align: center;
+    animation: fadeUp .5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .player:hover { transform: translateY(-3px); border-color: var(--border2); }
+  .player.selected { border-color: var(--purple); background: #1a1830; }
+  .player.kept {
+    border-color: var(--teal-mid);
+    background: #081410;
+    cursor: default;
+  }
+  .player.let-go {
+    border-color: #3a1a0a;
+    background: #0d0806;
+    opacity: .5;
+    cursor: default;
+  }
+
+  .player-status-tag {
+    position: absolute;
+    top: 8px; right: 8px;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+  .tag-kept { background: var(--teal-dark); color: var(--teal); }
+  .tag-let  { background: var(--coral-dark); color: var(--coral); }
+
+  .avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 500;
+    border: 2px solid transparent;
+    transition: border-color .2s;
+  }
+  .player.selected .avatar { border-color: var(--purple); }
+
+  .player-name { font-size: 13px; font-weight: 500; color: #d0d0e8; margin-bottom: 2px; }
+  .player-role { font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
+  .perf-bar-wrap { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .perf-bar { height: 100%; border-radius: 2px; transition: width .6s ease; }
+
+  /* ── DECISION PANEL ── */
+  .decision-panel {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 32px;
+    animation: scaleIn .3s ease;
+  }
+
+  .panel-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 500;
+    flex-shrink: 0;
+  }
+  .panel-name { font-size: 18px; font-weight: 500; color: #fff; }
+  .panel-role { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+  .panel-perf {
+    margin-left: auto;
+    text-align: right;
+  }
+  .panel-perf-label { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
+  .panel-perf-val { font-size: 15px; font-weight: 500; }
+
+  .panel-question {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-question p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text);
+    text-align: center;
+  }
+  .panel-question strong { color: #fff; }
+  .panel-question em { color: var(--purple); font-style: normal; }
+
+  .panel-btns {
+    display: flex;
+  }
+  .panel-btn {
+    flex: 1;
+    padding: 20px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    transition: opacity .15s, transform .1s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .panel-btn:active { transform: scale(0.98); }
+  .panel-btn-yes { background: var(--teal-dark); color: var(--teal); border-right: 1px solid var(--border); }
+  .panel-btn-yes:hover { background: #062a20; }
+  .panel-btn-no  { background: var(--coral-dark); color: var(--coral); }
+  .panel-btn-no:hover { background: #221008; }
+  .panel-btn-icon { font-size: 22px; }
+  .panel-btn-label { font-size: 13px; }
+  .panel-btn-sub { font-size: 11px; opacity: .6; }
+
+  /* ── RESULT PANEL ── */
+  .result-panel {
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: slideDown .3s ease;
+  }
+  .result-yes { background: #040f0a; border: 1px solid var(--teal-mid); }
+  .result-no  { background: #100805; border: 1px solid #993C1D; }
+  .result-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .result-icon { font-size: 20px; }
+  .result-title { font-size: 15px; font-weight: 500; }
+  .result-yes .result-title { color: var(--teal); }
+  .result-no  .result-title { color: var(--coral); }
+  .result-body { font-size: 13px; line-height: 1.6; }
+  .result-yes .result-body { color: var(--teal-mid); }
+  .result-no  .result-body { color: #993C1D; }
+  .result-next { margin-top: 12px; font-size: 12px; color: var(--text-dim); }
+
+  /* ── STATS ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+    animation: fadeUp .5s .2s ease both;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 36px; font-weight: 400; }
+  .stat-label { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+  .stat-kept .stat-num { color: var(--teal); }
+  .stat-let  .stat-num { color: var(--coral); }
+  .stat-left .stat-num { color: var(--purple); }
+
+  /* ── LESSON BOX ── */
+  .lesson {
+    background: var(--surface2);
+    border-left: 3px solid var(--purple);
+    padding: 20px 24px;
+    border-radius: 0 14px 14px 0;
+    margin-bottom: 32px;
+    animation: fadeUp .5s .3s ease both;
+  }
+  .lesson-title { font-size: 12px; font-weight: 500; color: var(--purple); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+  .lesson-text { font-size: 14px; line-height: 1.7; color: var(--text-dim); }
+  .lesson-text strong { color: var(--text); font-weight: 500; }
+
+  /* ── RESET ── */
+  .reset-row { text-align: center; animation: fadeUp .5s .35s ease both; }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .reset-btn:hover { border-color: var(--muted); color: var(--text); }
+
+  /* ── EMPTY STATE ── */
+  .empty-panel {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-dim);
+    font-size: 14px;
+    border: 1px dashed var(--border2);
+    border-radius: 16px;
+    margin-bottom: 32px;
+    animation: fadeUp .4s ease;
+  }
+  .empty-arrow { font-size: 24px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="netflix-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5.398 0v.006c3.028 8.556 5.37 15.175 8.348 23.596l2.342.454.028-.032V0H5.398zM16.118 0v.004l8.344 23.602 2.338-.454V0h-10.682zm-10.72 0v23.994l2.234-.434c1.534-4.306 3.02-8.61 4.604-12.96V0H5.398z"/></svg>
+      Partie A — Concept clé
+    </div>
+    <h1>Le <em>Keeper</em> Test</h1>
+    <p>La question que chaque manager Netflix se pose régulièrement sur chaque membre de son équipe.</p>
+  </div>
+
+  <div class="big-question">
+    <p>
+      <strong>"Si cette personne m'annonçait demain qu'elle part chez un concurrent,</strong>
+      est-ce que je me battrais pour la garder — ou est-ce que je lui souhaiterais bonne chance ?"
+    </p>
+    <div class="author">— Reed Hastings, fondateur Netflix</div>
+  </div>
+
+  <div class="instruction">
+    <span></span>
+    Clique sur un employé pour poser la question
+    <span></span>
+  </div>
+
+  <div class="team-grid" id="team-grid"></div>
+
+  <div id="panel-area"></div>
+
+  <div class="stats">
+    <div class="stat stat-kept">
+      <div class="stat-num" id="cnt-kept">0</div>
+      <div class="stat-label">Gardés</div>
+    </div>
+    <div class="stat stat-let">
+      <div class="stat-num" id="cnt-let">0</div>
+      <div class="stat-label">Laissés partir</div>
+    </div>
+    <div class="stat stat-left">
+      <div class="stat-num" id="cnt-left">8</div>
+      <div class="stat-label">À évaluer</div>
+    </div>
+  </div>
+
+  <div class="lesson">
+    <div class="lesson-title">La règle Netflix</div>
+    <div class="lesson-text">
+      Si la réponse est <strong>non</strong>, on n'attend pas que la personne parte.
+      On l'aide à trouver mieux <strong>maintenant</strong>, avant que ça arrive.
+      Ce n'est pas de la brutalité — c'est de la <strong>clarté</strong>.
+    </div>
+  </div>
+
+  <div class="reset-row">
+    <button class="reset-btn" onclick="reset()">↺ Recommencer l'évaluation</button>
+  </div>
+
+</div>
+
+<script>
+const employees = [
+  {id:0, name:"Sophie M.",  role:"Product Lead",   initials:"SM", color:"#AFA9EC", bg:"#26215C", perf:95, perfLabel:"Top performer",   tier:"keep",
+   yesMsg:"Sophie est indispensable. Sa vision produit crée de la valeur chaque semaine. On se bat pour elle.",
+   noMsg: null},
+  {id:1, name:"Karim L.",   role:"Dev Senior",      initials:"KL", color:"#5DCAA5", bg:"#04342C", perf:88, perfLabel:"Très solide",     tier:"keep",
+   yesMsg:"Karim élève le niveau technique de toute l'équipe. Irremplaçable.",
+   noMsg: null},
+  {id:2, name:"Clara R.",   role:"Designer",        initials:"CR", color:"#ED93B1", bg:"#4B1528", perf:92, perfLabel:"Brillante",       tier:"keep",
+   yesMsg:"Clara transforme chaque projet en quelque chose d'exceptionnel. On la garde.",
+   noMsg: null},
+  {id:3, name:"Tom B.",     role:"Data Analyst",    initials:"TB", color:"#EF9F27", bg:"#412402", perf:48, perfLabel:"En dessous",      tier:"let",
+   yesMsg: null,
+   noMsg: "Tom est honnête et gentil, mais ses analyses n'ont pas le niveau requis. On l'aide à trouver un rôle mieux adapté."},
+  {id:4, name:"Nina P.",    role:"Marketing",       initials:"NP", color:"#85B7EB", bg:"#042C53", perf:91, perfLabel:"Excellente",      tier:"keep",
+   yesMsg:"Nina génère des résultats mesurables. Chaque campagne surpasse les objectifs. On la garde.",
+   noMsg: null},
+  {id:5, name:"Marc D.",    role:"Sales",           initials:"MD", color:"#B4B2A9", bg:"#2C2C2A", perf:35, perfLabel:"En difficulté",   tier:"let",
+   yesMsg: null,
+   noMsg: "Marc n'atteint pas ses objectifs depuis 6 mois. On lui offre un départ accompagné et respectueux."},
+  {id:6, name:"Léa F.",     role:"Ingénieure",      initials:"LF", color:"#97C459", bg:"#173404", perf:97, perfLabel:"Top 5%",          tier:"keep",
+   yesMsg:"Léa est dans le top 5% des ingénieurs qu'on a recrutés. Elle rend tout le monde meilleur.",
+   noMsg: null},
+  {id:7, name:"Jules V.",   role:"Ops Manager",     initials:"JV", color:"#F0997B", bg:"#4A1B0C", perf:52, perfLabel:"Passable",        tier:"let",
+   yesMsg: null,
+   noMsg: "Jules fait le minimum. Sans cette pression, d'autres auraient pu tenir ce rôle bien mieux. On lui permet de partir."},
+];
+
+let selected = null;
+let decisions = {};
+
+function render() {
+  const grid = document.getElementById('team-grid');
+  grid.innerHTML = '';
+  employees.forEach((e, i) => {
+    const dec = decisions[e.id];
+    const isSelected = selected === e.id;
+    const div = document.createElement('div');
+    div.className = 'player' + (isSelected ? ' selected' : '') + (dec === 'yes' ? ' kept' : '') + (dec === 'no' ? ' let-go' : '');
+    div.style.animationDelay = (i * 0.05) + 's';
+
+    let tagHTML = '';
+    if (dec === 'yes') tagHTML = '<div class="player-status-tag tag-kept">Keepé</div>';
+    if (dec === 'no')  tagHTML = '<div class="player-status-tag tag-let">Libéré</div>';
+
+    const barColor = e.perf >= 80 ? '#1D9E75' : e.perf >= 60 ? '#BA7517' : '#D85A30';
+
+    div.innerHTML = `
+      ${tagHTML}
+      <div class="avatar" style="background:${e.bg};color:${e.color}">${e.initials}</div>
+      <div class="player-name">${e.name}</div>
+      <div class="player-role">${e.role}</div>
+      <div class="perf-bar-wrap"><div class="perf-bar" style="width:${e.perf}%;background:${barColor}"></div></div>
+    `;
+    if (!dec) div.onclick = () => selectPlayer(e.id);
+    grid.appendChild(div);
+  });
+
+  const area = document.getElementById('panel-area');
+
+  if (selected !== null) {
+    const e = employees.find(x => x.id === selected);
+    const dec = decisions[e.id];
+
+    if (!dec) {
+      const barColor = e.perf >= 80 ? '#1D9E75' : e.perf >= 60 ? '#BA7517' : '#D85A30';
+      area.innerHTML = `
+        <div class="decision-panel">
+          <div class="panel-profile">
+            <div class="panel-avatar" style="background:${e.bg};color:${e.color}">${e.initials}</div>
+            <div>
+              <div class="panel-name">${e.name}</div>
+              <div class="panel-role">${e.role}</div>
+            </div>
+            <div class="panel-perf">
+              <div class="panel-perf-label">Performance</div>
+              <div class="panel-perf-val" style="color:${barColor}">${e.perfLabel}</div>
+            </div>
+          </div>
+          <div class="panel-question">
+            <p>Si <em>${e.name}</em> m'annonçait demain qu'elle/il part chez un concurrent…<br>
+            <strong>est-ce que je me battrais pour la/le garder ?</strong></p>
+          </div>
+          <div class="panel-btns">
+            <button class="panel-btn panel-btn-yes" onclick="decide(${e.id},'yes')">
+              <div class="panel-btn-icon">✓</div>
+              <div class="panel-btn-label">Oui, je me bats</div>
+              <div class="panel-btn-sub">Talent précieux</div>
+            </button>
+            <button class="panel-btn panel-btn-no" onclick="decide(${e.id},'no')">
+              <div class="panel-btn-icon">→</div>
+              <div class="panel-btn-label">Non, je l'aide à partir</div>
+              <div class="panel-btn-sub">Place libérée</div>
+            </button>
+          </div>
+        </div>
+      `;
+    } else {
+      const kept = dec === 'yes';
+      const msg = kept ? e.yesMsg : e.noMsg;
+      area.innerHTML = `
+        <div class="result-panel ${kept ? 'result-yes' : 'result-no'}">
+          <div class="result-header">
+            <div class="result-icon">${kept ? '✓' : '→'}</div>
+            <div class="result-title">${kept ? e.name + ' — Keepé' : e.name + ' — Laissé partir'}</div>
+          </div>
+          <div class="result-body">${msg}</div>
+          <div class="result-next">Clique sur un autre employé pour continuer l'évaluation.</div>
+        </div>
+      `;
+    }
+  } else {
+    const done = Object.keys(decisions).length;
+    if (done === 0) {
+      area.innerHTML = `
+        <div class="empty-panel">
+          <div class="empty-arrow">↑</div>
+          Sélectionne un employé ci-dessus pour commencer l'évaluation
+        </div>
+      `;
+    } else {
+      area.innerHTML = '';
+    }
+  }
+
+  const kept = Object.values(decisions).filter(v => v === 'yes').length;
+  const letGo = Object.values(decisions).filter(v => v === 'no').length;
+  document.getElementById('cnt-kept').textContent = kept;
+  document.getElementById('cnt-let').textContent = letGo;
+  document.getElementById('cnt-left').textContent = employees.length - kept - letGo;
+}
+
+function selectPlayer(id) {
+  selected = id;
+  render();
+  setTimeout(() => {
+    document.getElementById('panel-area').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 50);
+}
+
+function decide(id, choice) {
+  decisions[id] = choice;
+  selected = id;
+  render();
+}
+
+function reset() {
+  decisions = {};
+  selected = null;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+render();
+</script>
+</body>
+</html>
